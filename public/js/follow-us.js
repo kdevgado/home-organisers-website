@@ -23,7 +23,7 @@ if (form && statusElement && button) {
 
     submitting = true;
     button.disabled = true;
-    button.textContent = "Sending...";
+    button.textContent = "Saving...";
     form.setAttribute("aria-busy", "true");
 
     try {
@@ -46,12 +46,12 @@ if (form && statusElement && button) {
       if (!result.success) throw new Error("Sign-up was not confirmed");
 
       form.reset();
-      statusElement.textContent = "Thank you! Your details have been sent. We'll keep you updated about freebies, organising tips and promotions.";
+      statusElement.textContent = "Thank you! Your signup has been saved. We'll keep you updated about freebies, organising tips and promotions.";
     } catch (error) {
       statusElement.dataset.error = "true";
       statusElement.textContent = error.message === "rate-limit"
         ? "Too many requests. Please wait a few minutes, then try again, or email roweedelgado@homeorg.com.au."
-        : "We couldn't confirm your details were sent. Your details are still here. Please try again, or email roweedelgado@homeorg.com.au.";
+        : "We couldn't confirm your signup was saved. Your details are still here. Please try again, or email roweedelgado@homeorg.com.au.";
     } finally {
       submitting = false;
       button.disabled = false;

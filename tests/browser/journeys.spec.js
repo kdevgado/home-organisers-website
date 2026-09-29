@@ -151,9 +151,21 @@ test('requested homepage content, automatic feeds and Follow Us sign-up remain a
   await page.getByRole('button', { name: 'Keep me updated' }).click();
   expect(await page.locator('input[name="consent"]').evaluate(input => input.validity.valueMissing)).toBeTruthy();
   await page.getByRole('checkbox').check();
-  await page.route('**/.netlify/functions/send-email', route => route.fulfill({ json: { success: true } }));
+  let signupAttempts = 0;
+  await page.route('**/.netlify/functions/send-email', route => {
+    signupAttempts++;
+    return route.fulfill(signupAttempts === 1
+      ? { status: 503, json: { error: 'Storage unavailable' } }
+      : { json: { success: true, notificationSent: false } });
+  });
   await page.getByRole('button', { name: 'Keep me updated' }).click();
-  await expect(page.locator('#follow-us-status')).toContainText('Thank you');
+  await expect(page.locator('#follow-us-status')).toContainText("We couldn't confirm your signup was saved");
+  await expect(page.getByRole('textbox', { name: 'Name', exact: true })).toHaveValue('Test Visitor');
+  await expect(page.getByRole('textbox', { name: 'Email', exact: true })).toHaveValue('visitor@example.com');
+  await expect(page.getByRole('checkbox')).toBeChecked();
+  await page.getByRole('button', { name: 'Keep me updated' }).click();
+  await expect(page.locator('#follow-us-status')).toContainText('Your signup has been saved');
+  await expect(page.getByRole('textbox', { name: 'Email', exact: true })).toHaveValue('');
 });
 
 test('tablet layouts and no-JavaScript fallbacks preserve essential content', async ({ page, browser }, testInfo) => {

@@ -1,19 +1,10 @@
 import { parseEnquiry } from '../lib/enquiry.js';
+import { saveFollowUsSignup, FOLLOW_US_CONSENT, FOLLOW_US_SOURCE } from '../lib/follow-us.js';
 
 export const config = { path: '/.netlify/functions/send-email', rateLimit: { windowLimit: 5, windowSize: 180, aggregateBy: ['ip', 'domain'] } };
 
 import nodemailer from "nodemailer";
 import { google } from "googleapis";
-
-const oAuth2Client = new google.auth.OAuth2(
-  process.env.GOOGLE_CLIENT_ID,
-  process.env.GOOGLE_CLIENT_SECRET,
-  "https://developers.google.com/oauthplayground"
-);
-
-oAuth2Client.setCredentials({
-  refresh_token: process.env.GOOGLE_REFRESH_TOKEN,
-});
 
 const escapeHtml = (value = "") =>
   String(value)
@@ -65,12 +56,78 @@ const requiredEnv = [
 const missingEnv = () =>
   requiredEnv.filter((name) => !process.env[name] || !process.env[name].trim());
 
+async function createMailTransport(timeout = 15000) {
+  if (missingEnv().length) throw new Error('Email service is not configured');
+  const oAuth2Client = new google.auth.OAuth2({
+    clientId: process.env.GOOGLE_CLIENT_ID,
+    clientSecret: process.env.GOOGLE_CLIENT_SECRET,
+    redirectUri: 'https://developers.google.com/oauthplayground',
+    transporterOptions: { timeout: 5000, retry: false },
+  });
+  oAuth2Client.setCredentials({ refresh_token: process.env.GOOGLE_REFRESH_TOKEN });
+  const accessToken = await oAuth2Client.getAccessToken();
+  if (!accessToken.token) throw new Error('No email access token');
+  return nodemailer.createTransport({
+    service: 'gmail',
+    disableFileAccess: true, disableUrlAccess: true,
+    connectionTimeout: Math.min(timeout, 10000), greetingTimeout: Math.min(timeout, 10000), socketTimeout: timeout,
+    auth: {
+      type: 'OAuth2', user: process.env.GMAIL_USER,
+      clientId: process.env.GOOGLE_CLIENT_ID,
+      clientSecret: process.env.GOOGLE_CLIENT_SECRET,
+      refreshToken: process.env.GOOGLE_REFRESH_TOKEN,
+      accessToken: accessToken.token,
+    },
+  });
+}
+
+async function handleFollowUs(data) {
+  let receivedAt;
+  try {
+    ({ receivedAt } = await saveFollowUsSignup(data));
+  } catch {
+    console.error('send-email: Follow Us storage failed');
+    return json(503, { error: 'We could not confirm your signup was saved. Please try again.' });
+  }
+
+  let notificationSent = false;
+  try {
+    const transporter = await createMailTransport(5000);
+    await transporter.sendMail({
+      from: `"Website Sign-up" <${process.env.GMAIL_USER}>`,
+      to: process.env.GMAIL_USER,
+      replyTo: data.email,
+      subject: 'New Follow Us promotional sign-up',
+      text: [
+        'New Follow Us promotional sign-up', '',
+        `Name: ${formatText(data.name)}`,
+        `Email: ${data.email}`,
+        `Phone: ${formatText(data.phone)}`, '',
+        `Consent: Agreed. ${FOLLOW_US_CONSENT}`,
+        `Received at: ${receivedAt}`,
+        `Source: ${FOLLOW_US_SOURCE}`,
+        'Saved to the private Follow Us signup spreadsheet.',
+      ].join('\n'),
+    });
+    notificationSent = true;
+  } catch {
+    console.error('send-email: Follow Us signup saved; owner notification failed');
+  }
+  return json(200, { success: true, notificationSent });
+}
+
 export async function handler(event) {
   if (event.httpMethod !== "POST") {
     return methodNotAllowed();
   }
 
   try {
+    const parsed = parseEnquiry(event);
+    if (parsed.error) return json(parsed.status, { error: parsed.error });
+    if (parsed.spam) return json(200, { success: true });
+    const { data } = parsed;
+    if (data.form_type === 'follow-us') return await handleFollowUs(data);
+
     const envErrors = missingEnv();
     if (envErrors.length) {
       console.error(
@@ -80,12 +137,6 @@ export async function handler(event) {
       );
       return json(500, { error: "Email service is not configured" });
     }
-
-    const parsed = parseEnquiry(event);
-    if (parsed.error) return json(parsed.status, { error: parsed.error });
-    if (parsed.spam) return json(200, { success: true });
-    const { data } = parsed;
-    const isFollowUs = data.form_type === 'follow-us';
 
     const {
       name,
@@ -110,44 +161,7 @@ export async function handler(event) {
       ? selectedServices.join(", ")
       : "Not provided";
 
-    const accessToken = await oAuth2Client.getAccessToken();
-
-    if (!accessToken.token) throw new Error("No email access token");
-
-    const transporter = nodemailer.createTransport({
-      service: "gmail",
-      disableFileAccess: true, disableUrlAccess: true,
-      connectionTimeout: 10000, greetingTimeout: 10000, socketTimeout: 15000,
-      auth: {
-        type: "OAuth2",
-        user: process.env.GMAIL_USER,
-        clientId: process.env.GOOGLE_CLIENT_ID,
-        clientSecret: process.env.GOOGLE_CLIENT_SECRET,
-        refreshToken: process.env.GOOGLE_REFRESH_TOKEN,
-        accessToken: accessToken.token,
-      },
-    });
-
-    if (isFollowUs) {
-      await transporter.sendMail({
-        from: `"Website Sign-up" <${process.env.GMAIL_USER}>`,
-        to: process.env.GMAIL_USER,
-        replyTo: cleanEmail,
-        subject: "New Follow Us promotional sign-up",
-        text: [
-          "New Follow Us promotional sign-up",
-          "",
-          `Name: ${formatText(name)}`,
-          `Email: ${cleanEmail}`,
-          `Phone: ${formatText(phone)}`,
-          "",
-          "Consent: Agreed to receive freebies, organising tips and promotional updates from Home Organisers Australia.",
-          `Received at: ${new Date().toISOString()}`,
-          "Source: Follow Us page",
-        ].join("\n"),
-      });
-      return json(200, { success: true });
-    }
+    const transporter = await createMailTransport();
 
     const ownerText = [
       "New HomeOrg enquiry",

@@ -2,7 +2,8 @@
 
 Static Astro website for HomeOrg, based in Shepparton and serving the Goulburn
 Valley and Northern Victoria. Pages use Astro components, CSS and browser
-JavaScript. Netlify Functions handle enquiries; there is no database.
+JavaScript. Netlify Functions handle enquiries and save Follow Us signups to a
+private Google Sheet.
 
 ## Development
 
@@ -40,7 +41,8 @@ variables or commit local environment files.
 
 | Function | Purpose | Configuration |
 | --- | --- | --- |
-| `send-email` | Consultation/quote enquiry or consented promotional sign-up | `GMAIL_USER`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `GOOGLE_REFRESH_TOKEN` |
+| `send-email` (enquiries) | Consultation/quote enquiry | `GMAIL_USER`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `GOOGLE_REFRESH_TOKEN` |
+| `send-email` (`form_type: follow-us`) | Save consented signup, then notify owner | `FOLLOW_US_SPREADSHEET_ID`, `FOLLOW_US_GOOGLE_SERVICE_ACCOUNT_KEY`; Gmail variables above for notification |
 | `book-slot` | Retained legacy SMTP enquiry route; does not reserve a time | `MAIL_FROM`, `MAIL_TO`, `GMAIL_HOST`, `GMAIL_PORT`, `GMAIL_USER`, `GMAIL_PASS`, `GMAIL_SECURE` |
 | `available-slots` | Optional Google Calendar free/busy; not connected to contact UI | `GOOGLE_SERVICE_ACCOUNT_KEY` (JSON), `GOOGLE_CALENDAR_ID` |
 
@@ -48,12 +50,18 @@ The API accepts JSON with name, email and suburb or address, plus contact and
 service details. The restored contact page uses the original required name, email,
 phone, address, contact method, referral source and preferred date fields, service
 selection buttons and optional notes. Dates are requests, not bookings.
-The owner must receive the message before success is returned. A failed visitor
+For contact enquiries, the owner must receive the message before success is returned. A failed visitor
 acknowledgement returns success with `acknowledgementSent: false` to avoid a
 misleading retry. Emails are transport acceptance, not proof of inbox delivery.
-There is no durable database/queue, and a network timeout after provider acceptance
+Contact enquiries have no durable database/queue, and a network timeout after provider acceptance
 can still leave delivery uncertain. The client retains details on unconfirmed
 submissions and offers direct contact details.
+
+Follow Us returns success only after Google Sheets confirms storage. Owner email
+notification failure then returns `success: true, notificationSent: false`; the
+saved signup remains valid. Missing Sheets configuration or storage failure returns
+503 without sending a notification. See [Follow Us setup](docs/follow-us-setup.md)
+for the private sheet, credentials, failure handling and Gmail sending workflow.
 
 Both mail endpoints have bounded validation, honeypot handling and Netlify
 per-IP/domain rate-limit configuration. Check Netlify's post-processing deploy log

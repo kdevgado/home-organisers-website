@@ -41,3 +41,13 @@ Commit message: `fix(ui): brighten buttons and update contact and signup labels`
   before the existing accessibility scan measures text contrast.
 - Mark Follow Us name/email with an asterisk and label the optional phone field
   simply Phone; keep native validation unchanged and update existing test selectors.
+
+## Follow-up: save Follow Us signups
+
+Commit message: `feat(follow-us): save signups to private Google Sheets`
+
+- Save validated signups as plain-text history rows before notifying the owner.
+- Preserve successful storage when Gmail notification fails, and retain form
+  details when storage cannot be confirmed.
+- Document service-account setup, Netlify variables, mailing-list preparation and
+  the pending automatic unsubscribe workflow; cover failures with mocked tests.
