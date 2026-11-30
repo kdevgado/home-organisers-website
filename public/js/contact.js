@@ -30,18 +30,15 @@ function showToast(message, { error = false } = {}) {
   toastTimer = setTimeout(() => toast.classList.remove("show"), 3500);
 }
 
-window.addEventListener("load", () => {
-  if (!window.flatpickr) return;
-
-  window.flatpickr("#booking-date", {
-    minDate: dateInput.min,
-    dateFormat: "Y-m-d",
-    altInput: true,
-    altFormat: "D, d M Y",
-    ariaDateFormat: "l, j F Y",
-    weekNumbers: true,
-  });
-});
+const phoneInput = form.elements.phone;
+const methodInput = form.elements.contact_method;
+function syncPhoneRequirement() {
+  phoneInput.required = ['Phone', 'SMS'].includes(methodInput.value);
+  phoneInput.setCustomValidity('');
+}
+methodInput.addEventListener('change', syncPhoneRequirement);
+phoneInput.addEventListener('input', () => phoneInput.setCustomValidity(''));
+syncPhoneRequirement();
 
 function setSelected(value, isSelected) {
   const chip = Array.from(chips).find((item) => item.dataset.value === value);
@@ -95,26 +92,23 @@ chips.forEach((chip) => {
 
 form?.addEventListener("submit", async (event) => {
   event.preventDefault();
-  if (submitting || !form.reportValidity()) return;
+  if (submitting) return;
+  syncPhoneRequirement();
+  if (phoneInput.required && (!/^[+()\d\s.-]{6,40}$/.test(phoneInput.value.trim()) || (phoneInput.value.match(/\d/g) || []).length < 6)) {
+    phoneInput.setCustomValidity('Please enter a phone number so we can reply by phone or SMS.');
+  }
+  if (!form.reportValidity()) return;
 
   const name = form.elements.name?.value?.trim();
   const email = form.elements.email?.value?.trim();
   const phone = form.elements.phone?.value?.trim();
-  const address = form.elements.address?.value?.trim();
+  const suburb = form.elements.suburb?.value?.trim();
   const contactMethod = form.elements.contact_method?.value;
   const referralSource = form.elements.referral_source?.value;
   const bookingDate = form.elements.booking_date?.value?.trim();
 
-  if (
-    !name ||
-    !email ||
-    !phone ||
-    !address ||
-    !contactMethod ||
-    !referralSource ||
-    !bookingDate
-  ) {
-    showToast("Please fill out all required fields.", { error: true });
+  if (!name || !email || !suburb || !contactMethod) {
+    showToast('Please fill out all required fields.', { error: true });
     return;
   }
 
@@ -129,7 +123,8 @@ form?.addEventListener("submit", async (event) => {
       name,
       email,
       phone,
-      address,
+      suburb,
+      enquiry_role: form.elements.enquiry_role?.value || '',
       contact_method: contactMethod,
       referral_source: referralSource,
       services: servicesInput?.value || "Not sure yet",
@@ -151,7 +146,7 @@ form?.addEventListener("submit", async (event) => {
 
     form.reset();
     selected = [];
-    dateInput._flatpickr?.clear();
+    syncPhoneRequirement();
     chips.forEach((chip) => { chip.classList.remove('is-selected'); chip.setAttribute('aria-pressed', 'false'); });
     ensureDefaultIfEmpty();
     showToast("Thanks! Your consultation request has been sent. We'll contact you to confirm a date and time." + (result.acknowledgementSent === false ? " We couldn't send an email acknowledgement, but your enquiry reached us. You don't need to submit it again." : ''));
@@ -162,7 +157,7 @@ form?.addEventListener("submit", async (event) => {
   } finally {
     submitting = false;
     btn.disabled = false;
-    btn.textContent = "Book consultation";
+    btn.textContent = "Request a free 30-minute phone chat";
     form.removeAttribute('aria-busy');
   }
 });

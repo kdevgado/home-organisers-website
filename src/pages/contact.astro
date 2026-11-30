@@ -5,12 +5,12 @@ import Base from "../layouts/Base.astro";
 <Base title="Book a Consultation - Shepparton Home Organising" description="Request a 30-minute consultation with HomeOrg. Tell us about your organising needs in Shepparton, the Goulburn Valley or Northern Victoria.">
   <section class="contact page">
     <div class="container narrow">
-      <h1>Book a 30-minute Consultation</h1>
+      <h1>Request a free 30-minute phone chat</h1>
       <p>
-        Tell us about your space and choose a preferred date. We'll get in touch
-        to arrange your 30-minute consultation.
+        Tell us about your space in Shepparton or the Goulburn Valley. We'll contact you to arrange your free 30-minute phone chat. This is a request; your appointment is confirmed later.
       </p>
 
+      <p>Fields marked (required) are needed for first contact. Your suburb is enough; no street address is needed.</p>
       <form
         id="booking-form"
         class="booking-form"
@@ -20,40 +20,40 @@ import Base from "../layouts/Base.astro";
       >
         <div class="grid-2">
           <label>
-            Name
+            Name (required)
             <input type="text" name="name" autocomplete="name" maxlength="120" required />
           </label>
           <label>
-            Email
+            Email (required)
             <input type="email" name="email" autocomplete="email" maxlength="254" required />
           </label>
         </div>
 
         <div class="grid-2">
           <label>
-            Phone
-            <input type="tel" name="phone" autocomplete="tel" maxlength="40" required />
+            Phone (required for phone or SMS replies)
+            <input type="tel" name="phone" autocomplete="tel" maxlength="40" />
           </label>
           <label>
-            Address
-            <input type="text" name="address" autocomplete="street-address" maxlength="300" required />
+            Suburb or town (required)
+            <input type="text" name="suburb" autocomplete="address-level2" maxlength="120" required />
           </label>
         </div>
 
         <div class="grid-2">
           <label>
-            Preferred method of contact
+            Preferred method of contact (required)
             <select name="contact_method" required>
               <option value="">Select an option</option>
-              <option value="Phone">Phone</option>
+              <option value="Phone" selected>Phone</option>
               <option value="Email">Email</option>
               <option value="SMS">SMS</option>
             </select>
           </label>
 
           <label>
-            How did you find us?
-            <select name="referral_source" required>
+            How did you find us? (optional)
+            <select name="referral_source">
               <option value="">Select an option</option>
               <option value="Google">Google</option>
               <option value="Website">Website</option>
@@ -68,10 +68,12 @@ import Base from "../layouts/Base.astro";
           </label>
         </div>
 
+        <label>Enquiring as (optional)<select name="enquiry_role"><option value="">Select an option</option><option>Household member</option><option>Family member or carer</option><option>Support coordinator</option><option>Other</option></select></label>
         <fieldset class="service-fieldset">
           <legend>Which service(s) are you interested in?</legend>
 
           <div class="service-chips">
+            <button type="button" class="chip" data-value="Specialised Needs Support">Specialised Needs Support</button>
             <button type="button" class="chip" data-value="Home Decluttering">
               Home Decluttering
             </button>
@@ -118,7 +120,7 @@ import Base from "../layouts/Base.astro";
         </fieldset>
 
         <label>
-          Brief notes (optional)
+          Brief notes (optional) — please leave out diagnoses, participant numbers and plan documents
           <textarea
             name="message"
             rows="5"
@@ -129,12 +131,11 @@ import Base from "../layouts/Base.astro";
 
         <div class="grid-2">
           <label
-            >Consultation preferred date
+            >Preferred date (optional)
             <input
               type="date"
               id="booking-date"
               name="booking_date"
-              required
               placeholder="Choose a date"
               autocomplete="off"
             />
@@ -143,7 +144,7 @@ import Base from "../layouts/Base.astro";
 
         <div hidden aria-hidden="true"><label>Leave blank<input name="website" tabindex="-1" autocomplete="off" /></label></div>
         <button class="btn" id="book-btn" type="submit" disabled
-          >Book consultation</button
+          >Request a free 30-minute phone chat</button
         >
 
         <p class="muted small">
@@ -162,18 +163,6 @@ import Base from "../layouts/Base.astro";
 
   <!-- Toast notifications (re-use your existing styles/behavior) -->
   <div id="toast" aria-hidden="true"></div>
-
-  <!-- Calendar (Flatpickr) -->
-  <link
-    rel="stylesheet"
-    href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css"
-  />
-  <link
-    rel="stylesheet"
-    href="https://cdn.jsdelivr.net/npm/flatpickr/dist/themes/dark.css"
-    media="(prefers-color-scheme: dark)"
-  />
-  <script src="https://cdn.jsdelivr.net/npm/flatpickr" is:inline defer></script>
 
   <!-- Booking behavior -->
   <script src="/js/contact.js" is:inline type="module"></script>

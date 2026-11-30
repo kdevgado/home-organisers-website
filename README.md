@@ -47,9 +47,10 @@ variables or commit local environment files.
 | `available-slots` | Optional Google Calendar free/busy; not connected to contact UI | `GOOGLE_SERVICE_ACCOUNT_KEY` (JSON), `GOOGLE_CALENDAR_ID` |
 
 The API accepts JSON with name, email and suburb or address, plus contact and
-service details. The restored contact page uses the original required name, email,
-phone, address, contact method, referral source and preferred date fields, service
-selection buttons and optional notes. Dates are requests, not bookings.
+service details. The contact page requires name, email, suburb/town and contact
+method. Phone is required for phone/SMS replies; referral source, enquirer role,
+preferred date and notes are optional. Service buttons include Specialised Needs
+Support. The free 30-minute phone chat is requested first and confirmed later.
 For contact enquiries, the owner must receive the message before success is returned. A failed visitor
 acknowledgement returns success with `acknowledgementSent: false` to avoid a
 misleading retry. Emails are transport acceptance, not proof of inbox delivery.
@@ -78,8 +79,8 @@ or request diagnoses, participant numbers or plan documents.
   needs appropriate alt text; do not invent a project description from a filename.
 - Service tabs share `public/js/service-tabs.js`; gallery uses a native dialog.
 - Facebook and Instagram feeds are displayed automatically and use browser lazy
-  loading. Google Fonts, Flatpickr and the social feeds remain external services.
-  The contact date field still works if Flatpickr cannot load. YouTube loads when
+  loading. Google Fonts and the social feeds remain external services.
+  The contact date field uses the native browser control. YouTube loads when
   a visitor chooses to play a gallery video.
 - The public Decap CMS admin is retained, but its collections point to folders
   that public pages do not consume. Do not assume CMS edits update the site.

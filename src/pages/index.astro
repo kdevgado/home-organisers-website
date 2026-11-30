@@ -1,5 +1,6 @@
 ---
 import Photo from '../components/Photo.astro';
+import BeforeAfter from '../components/BeforeAfter.astro';
 import Base from "../layouts/Base.astro";
 const page = {
   title: "Home Organising & Decluttering in Shepparton | HomeOrg",
@@ -9,45 +10,40 @@ const page = {
 ---
 
 <Base {...page}>
-  <!-- New Carousel Section -->
-  <section class="carousel">
-    <div class="carousel-inner" aria-hidden="true">
-      <div class="slide active"><Photo src="/images/slides/8.png" alt="" width={1600} sizes="100vw" loading="eager" fetchpriority="high" /></div>
-      <div class="slide"><Photo src="/images/slides/2.png" alt="" width={1600} sizes="100vw" loading="lazy"  /></div>
-      <div class="slide"><Photo src="/images/slides/3.png" alt="" width={1600} sizes="100vw" loading="lazy"  /></div>
-      <div class="slide"><Photo src="/images/slides/4.png" alt="" width={1600} sizes="100vw" loading="lazy"  /></div>
-      <div class="slide"><Photo src="/images/slides/5.png" alt="" width={1600} sizes="100vw" loading="lazy"  /></div>
-      <div class="slide"><Photo src="/images/slides/6.png" alt="" width={1600} sizes="100vw" loading="lazy"  /></div>
-    </div>
-    <div class="carousel-caption">
-      <p>Shepparton · Goulburn Valley · Northern Victoria</p>
-      <h1>Professional organising and decluttering for mental wellness</h1>
+  <section class="container home-intro">
+    <div class="home-intro-copy">
+      <p class="home-area">Shepparton &amp; the Goulburn Valley</p>
+      <h1>Home organising &amp; decluttering, at your pace</h1>
       <p>Warm, non-judgemental help with decluttering, downsizing and making your home easier to manage.</p>
-      <p><a class="btn" href="/contact">Book your free consultation</a></p>
+      <p><a class="btn" href="/contact">Request a free 30-minute phone chat</a></p>
+      <p class="small">A friendly chat about your space. We'll confirm a time with you.</p>
+      <a href="/services">See services</a>
     </div>
+    <Photo class="home-intro-photo" src="/images/slides/8.png" alt="" width={1000} sizes="(max-width: 700px) 92vw, 50vw" loading="eager" fetchpriority="high" />
   </section>
-
-  <section class="hero container">
-    <div class="hero-inner">
+  <section class="container home-proof" aria-labelledby="proof-title">
+    <h2 id="proof-title">Real homes. Real results.</h2>
+    <div class="home-proof-grid">
       <div>
-        <h2>Welcome to an organised, calm and transformative lifestyle</h2>
-        <div class="cta-row">
-          <a class="btn" href="/contact">Book a free 30-minute phone chat</a>
-          <a class="btn-alt" href="/services">See services</a>
+        <BeforeAfter before="/images/gallery/before-after/pantry before.jpg" after="/images/gallery/before-after/pantry.jpg" alt="Pantry organised with labelled containers" title="Pantry reset" description="Labels and clear containers make everyday items easier to see and reach." start={55} />
+        <p><a href="/gallery">See more before &amp; after projects</a></p>
+      </div>
+      <div><h3>What our clients say</h3>      <article class="testimonial-card">
+        <div class="profile">
+          <Photo src="/images/testimonials/woman-1.png" alt="Nadine" />
+          <div>
+            <p class="author">Nadine, Shepparton</p>
+            <div class="stars">★★★★★</div>
+          </div>
         </div>
-      </div>
-      <div class="hero-card card">
-        <h3 class="mt-0">More than clean</h3>
-        <p class="muted">Declutter. Pack. Style. Maintain.</p>
-        <ul class="checklist">
-          <li>Home Decluttering</li>
-          <li>Practical Organising</li>
-          <li>Homeshare and Co-living</li>
-          <li>Moving Houses & Setting Up</li>
-          <li>Staging to Sell/Lease</li>
-        </ul>
-        <p><a class="btn" href="/services">Explore all services</a></p>
-      </div>
+        <p class="quote">
+          “Rowee is super attentive and driven to deliver high quality results
+          through her thorough and effective systems. She is also very
+          compassionate and understanding towards the many causes of
+          accumulative clutter, creating a safe and non-judgmental environment
+          for her clients. Highly recommend 😊”
+        </p>
+      </article><p><a href="#testimonials">Read more client stories</a></p></div>
     </div>
   </section>
 
@@ -85,7 +81,7 @@ const page = {
               </span>
             </div>
             <div class="body">
-              <h2>Space Efficiency</h2>
+              <h2><a href="/services/space-efficiency">Space Efficiency</a></h2>
               <p>
                 Declutter and configure every inch to free up space utilising
                 zoning and flow patterns.
@@ -118,10 +114,10 @@ const page = {
               </span>
             </div>
             <div class="body">
-              <h2>Specialised Needs Support</h2>
+              <h2><a href="/services/specialised">Specialised Needs Support</a></h2>
               <p>
                 Gentle, practical setups for accessibility and independence,
-                with NDIS support collaboration.
+                at your pace and without judgement.
               </p>
             </div>
           </article>
@@ -151,7 +147,7 @@ const page = {
               </span>
             </div>
             <div class="body">
-              <h2>Technical Approach</h2>
+              <h2><a href="/services/technical-approach">Technical Approach</a></h2>
               <p>
                 Function-based design: macro/micro containers, traffic paths and
                 reach analysis.
@@ -185,7 +181,7 @@ const page = {
               </span>
             </div>
             <div class="body">
-              <h2>Fit for purpose &amp; style</h2>
+              <h2><a href="/services/fitstyle">Fit for purpose &amp; style</a></h2>
               <p>
                 Systems that look good and practical using colours and elements
                 matched to your taste and budget.
@@ -218,7 +214,7 @@ const page = {
               </span>
             </div>
             <div class="body">
-              <h2>Goal - Setting</h2>
+              <h2><a href="/services/goal-setting">Goal - Setting</a></h2>
               <p>
                 Reduce friction and optimise movement and views, and increase
                 focus and comfort.
@@ -336,22 +332,7 @@ const page = {
         </p>
       </article>
 
-      <article class="testimonial-card">
-        <div class="profile">
-          <Photo src="/images/testimonials/woman-1.png" alt="Nadine" />
-          <div>
-            <p class="author">Nadine, Shepparton</p>
-            <div class="stars">★★★★★</div>
-          </div>
-        </div>
-        <p class="quote">
-          “Rowee is super attentive and driven to deliver high quality results
-          through her thorough and effective systems. She is also very
-          compassionate and understanding towards the many causes of
-          accumulative clutter, creating a safe and non-judgmental environment
-          for her clients. Highly recommend 😊”
-        </p>
-      </article>
+
     </div>
   </section>
 
@@ -377,7 +358,7 @@ const page = {
         </li>
       </ol>
     </div>
-    <p><a class="btn" href="/contact">Get your tailored quote</a></p>
+    <p><a class="btn" href="/contact">Request a free 30-minute phone chat</a></p>
   </section>
 
   <section class="container faq">
@@ -406,7 +387,7 @@ const page = {
       <p class="muted">
         Start with a friendly chat - no pressure, no judgement.
       </p>
-      <p><a class="btn" href="/contact">Book your free consultation</a></p>
+      <p><a class="btn" href="/contact">Request a free 30-minute phone chat</a></p>
     </div>
   </section>
 
@@ -417,26 +398,7 @@ const page = {
   </section>
 
   <script is:inline>
-    // Pause automatically for reduced motion, hidden tabs or keyboard focus.
-    const slides = document.querySelectorAll('.carousel .slide');
     const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
-    let idx = 0;
-    let timer;
-    function syncSlideshow() {
-      clearInterval(timer);
-      if (motion.matches || document.hidden || document.querySelector('.carousel').matches(':focus-within')) return;
-      timer = setInterval(() => {
-        slides[idx].classList.remove('active');
-        idx = (idx + 1) % slides.length;
-        slides[idx].classList.add('active');
-      }, 5000);
-    }
-    motion.addEventListener('change', syncSlideshow);
-    document.addEventListener('visibilitychange', syncSlideshow);
-    document.querySelector('.carousel').addEventListener('focusin', syncSlideshow);
-    document.querySelector('.carousel').addEventListener('focusout', () => setTimeout(syncSlideshow, 0));
-    syncSlideshow();
-
     // Service carousel
     const serviceTrack = document.querySelector(".service-track");
     const serviceGrid = document.querySelector(".service-grid");

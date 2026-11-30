@@ -29,11 +29,11 @@ test('all public pages have usable layouts, metadata, links and accessible conte
   expect(errors).toEqual([]);
 });
 async function fillContact(page) {
-  await page.getByLabel('Name', { exact: true }).fill('Test Visitor');
-  await page.getByLabel('Email', { exact: true }).fill('visitor@example.com');
-  await page.getByLabel('Phone', { exact: true }).fill('0412345678');
-  await page.getByLabel('Address', { exact: true }).fill('12 Example Street, Shepparton');
-  await page.getByLabel('Preferred method of contact').selectOption('Email');
+  await page.getByLabel('Name (required)', { exact: true }).fill('Test Visitor');
+  await page.getByLabel('Email (required)', { exact: true }).fill('visitor@example.com');
+  await page.getByLabel('Phone (required for phone or SMS replies)', { exact: true }).fill('0412345678');
+  await page.getByLabel('Suburb or town (required)', { exact: true }).fill('Shepparton');
+  await page.getByLabel('Preferred method of contact (required)').selectOption('Phone');
   await page.getByLabel('How did you find us?').selectOption('Website');
   await page.locator('#booking-date').fill(new Date(Date.now() + 86400000).toISOString().slice(0, 10));
 }
@@ -42,45 +42,78 @@ test('general customer moves from service to enquiry with validation, failure an
   await page.getByRole('link', { name: 'See services', exact: true }).click();
   await page.getByRole('link', { name: 'Explore Space Efficiency', exact: true }).click();
   await page.getByRole('link', { name: 'Book your decluttering session' }).click();
-  await page.getByRole('button', { name: 'Book consultation' }).click();
+  await page.getByRole('button', { name: 'Request a free 30-minute phone chat' }).click();
   expect(await page.locator('input[name="name"]').evaluate(input => input.validity.valueMissing)).toBeTruthy();
   await fillContact(page);
-  await page.getByLabel('Phone', { exact: true }).fill('');
-  await page.getByRole('button', { name: 'Book consultation' }).click();
+  await page.getByLabel('Phone (required for phone or SMS replies)', { exact: true }).fill('');
+  await page.getByRole('button', { name: 'Request a free 30-minute phone chat' }).click();
   expect(await page.locator('input[name="phone"]').evaluate(input => input.validity.valueMissing)).toBeTruthy();
-  await page.getByLabel('Phone', { exact: true }).fill('0412345678');
+  await page.getByLabel('Phone (required for phone or SMS replies)', { exact: true }).fill('0412345678');
   let count = 0;
   await page.route('**/.netlify/functions/send-email', route => {
     count++;
     return route.fulfill({ status: count === 1 ? 500 : 200, contentType: 'application/json', body: JSON.stringify({ success: count > 1 }) });
   });
-  await page.getByRole('button', { name: 'Book consultation' }).click();
+  await page.getByRole('button', { name: 'Request a free 30-minute phone chat' }).click();
   await expect(page.locator('#enquiry-status')).toContainText("couldn't confirm");
-  await expect(page.getByLabel('Name', { exact: true })).toHaveValue('Test Visitor');
-  await page.getByRole('button', { name: 'Book consultation' }).click();
+  await expect(page.getByLabel('Name (required)', { exact: true })).toHaveValue('Test Visitor');
+  await page.getByRole('button', { name: 'Request a free 30-minute phone chat' }).click();
   await expect(page.locator('#enquiry-status')).toContainText('Thanks!');
-  await expect(page.getByLabel('Name', { exact: true })).toHaveValue('');
+  await expect(page.getByLabel('Name (required)', { exact: true })).toHaveValue('');
   expect(count).toBe(2);
 });
-test('original contact page retains service choices and reports a failed acknowledgement', async ({ page }) => {
+test('specialised enquiry retains service choices and reports a failed acknowledgement', async ({ page }) => {
   await page.goto('/services/specialised');
   await expect(page.getByRole('link', { name: 'NDIS referral / enquiry' })).toHaveCount(0);
-  await page.getByRole('link', { name: 'Book moving support' }).click();
+  await expect(page.getByText('Pre-Move: declutter first')).toHaveCount(0);
+  await page.locator('main').getByRole('link', { name: 'Request a free 30-minute phone chat' }).click();
   await fillContact(page);
-  await page.getByRole('button', { name: 'Moving Houses & Setting Up' }).click();
-  await expect(page.getByRole('button', { name: 'Moving Houses & Setting Up' })).toHaveAttribute('aria-pressed', 'true');
+  await page.getByRole('button', { name: 'Specialised Needs Support' }).click();
+  await expect(page.getByRole('button', { name: 'Specialised Needs Support' })).toHaveAttribute('aria-pressed', 'true');
   await expect(page.getByRole('button', { name: 'Not sure yet' })).toHaveAttribute('aria-pressed', 'false');
   await page.route('**/.netlify/functions/send-email', route => {
     const body = route.request().postDataJSON();
-    expect(body.services).toBe('Moving Houses & Setting Up');
-    expect(body.address).toBe('12 Example Street, Shepparton');
+    expect(body.services).toBe('Specialised Needs Support');
+    expect(body.suburb).toBe('Shepparton');
+    expect(body.address).toBeUndefined();
     expect(body.referral_source).toBe('Website');
     return route.fulfill({ json: { success: true, acknowledgementSent: false } });
   });
-  await page.getByRole('button', { name: 'Book consultation' }).click();
+  await page.getByRole('button', { name: 'Request a free 30-minute phone chat' }).click();
   await expect(page.locator('#enquiry-status')).toContainText("You don't need to submit it again");
   await expect(page.getByRole('button', { name: 'Not sure yet' })).toHaveAttribute('aria-pressed', 'true');
 });
+test('email replies need only first-contact details and retain them through rate limit and network errors', async ({ page }) => {
+  await page.goto('/contact');
+  await page.getByLabel('Name (required)', { exact: true }).fill('Coordinator Test');
+  await page.getByLabel('Email (required)', { exact: true }).fill('coordinator@example.com');
+  await page.getByLabel('Suburb or town (required)', { exact: true }).fill('Mooroopna');
+  await page.getByLabel('Preferred method of contact (required)').selectOption('Email');
+  await page.getByLabel('Enquiring as (optional)').selectOption('Support coordinator');
+  const submit = page.getByRole('button', { name: 'Request a free 30-minute phone chat' });
+  let attempts = 0;
+  await page.route('**/.netlify/functions/send-email', route => {
+    const body = route.request().postDataJSON();
+    expect(body.phone).toBe('');
+    expect(body.booking_date).toBe('');
+    expect(body.referral_source).toBe('');
+    expect(body.enquiry_role).toBe('Support coordinator');
+    attempts++;
+    if (attempts === 1) return route.fulfill({ status: 429, json: { error: 'Rate limited' } });
+    if (attempts === 2) return route.abort('failed');
+    return route.fulfill({ json: { success: true, acknowledgementSent: true } });
+  });
+  await submit.click();
+  await expect(page.locator('#enquiry-status')).toContainText('Too many requests');
+  await expect(page.locator('#enquiry-status')).toBeFocused();
+  await submit.click();
+  await expect(page.locator('#enquiry-status')).toContainText("couldn't confirm");
+  await expect(page.getByLabel('Suburb or town (required)', { exact: true })).toHaveValue('Mooroopna');
+  await submit.click();
+  await expect(page.locator('#enquiry-status')).toContainText('confirm a date and time');
+  expect(attempts).toBe(3);
+});
+
 test('gallery supports keyboard comparisons, modal focus and the contact journey', async ({ page }) => {
   await page.goto('/gallery');
   const range = page.getByRole('slider').first();
@@ -132,16 +165,21 @@ test('internal links, images, sitemap, robots and 404 resolve in the production 
 test('requested homepage content, automatic feeds and Follow Us sign-up remain available', async ({ page }, testInfo) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/');
-  await expect(page.locator('h1')).toHaveText('Professional organising and decluttering for mental wellness');
+  await expect(page.locator('h1')).toHaveText('Home organising & decluttering, at your pace');
   await expect(page.getByRole('button', { name: /slideshow/i })).toHaveCount(0);
   await expect(page.getByText('Reclaim space, one step at a time')).toHaveCount(0);
   await expect(page.getByText('From one cupboard to a whole-home reset', { exact: false })).toHaveCount(0);
   await expect(page.locator('iframe[title="HomeOrg Instagram updates"]')).toHaveAttribute('src', /lightwidget/);
   await expect(page.locator('iframe[title="Home Organisers Australia Facebook updates"]')).toHaveAttribute('src', /facebook/);
   await expect(page.locator('details.social-feed')).toHaveCount(0);
-  const initialSlide = await page.locator('.carousel .slide.active img').getAttribute('src');
-  await page.waitForTimeout(5200);
-  await expect(page.locator('.carousel .slide.active img')).toHaveAttribute('src', initialSlide);
+  await expect(page.locator('.home-proof .ba')).toHaveCount(1);
+  await expect(page.locator('.home-proof')).toContainText('Nadine, Shepparton');
+  await expect(page.locator('.carousel .slide')).toHaveCount(0);
+  if (testInfo.project.name === 'mobile') {
+    const primary = page.locator('.home-intro .btn');
+    const bounds = await primary.boundingBox();
+    expect(bounds.y + bounds.height).toBeLessThan(844);
+  }
   if (testInfo.project.name === 'mobile') {
     await page.getByRole('button', { name: 'Open menu' }).click();
     await page.locator('#mobile-nav').getByRole('link', { name: 'Follow Us', exact: true }).click();
@@ -170,7 +208,7 @@ test('requested homepage content, automatic feeds and Follow Us sign-up remain a
 
 test('tablet layouts and no-JavaScript fallbacks preserve essential content', async ({ page, browser }, testInfo) => {
   if (testInfo.project.name === 'desktop') {
-    for (const width of [768, 1024]) {
+    for (const width of [320, 360, 768, 1024]) {
       await page.setViewportSize({ width, height: 1024 });
       for (const path of ['/', '/services', '/services/specialised', '/gallery', '/contact']) {
         await page.goto(path);
@@ -184,10 +222,10 @@ test('tablet layouts and no-JavaScript fallbacks preserve essential content', as
   const fallback = await context.newPage();
   await fallback.goto('http://127.0.0.1:4322/services/space-efficiency');
   for (const panel of await fallback.locator('.tab-panel').all()) await expect(panel).toBeVisible();
-  await expect(fallback.locator('.nav-desktop').getByRole('link', { name: 'Contact us' })).toBeVisible();
+  await expect(fallback.locator('.nav-desktop').getByRole('link', { name: 'Request a free 30-minute phone chat' })).toBeVisible();
   expect(await fallback.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)).toBeTruthy();
   await fallback.goto('http://127.0.0.1:4322/contact');
-  await expect(fallback.getByRole('button', { name: 'Book consultation' })).toBeDisabled();
+  await expect(fallback.getByRole('button', { name: 'Request a free 30-minute phone chat' })).toBeDisabled();
   await expect(fallback.locator('form noscript')).toBeVisible();
   expect(await fallback.locator('form noscript').textContent()).toContain('Please enable JavaScript');
   await context.close();
