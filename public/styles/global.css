@@ -2314,23 +2314,8 @@ dialog.lightbox::backdrop { background: #000; }
   *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
 }
 .link { text-decoration: underline; text-underline-offset: .15em; }
-.home-intro { display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; align-items: center; padding-block: 2rem; }
-.home-intro h1 { font-size: clamp(2rem, 4vw, 3.2rem); line-height: 1.12; margin: .6rem 0 1rem; }
-.home-intro-copy { min-width: 0; }
-.home-area { color: #0f766e; font-weight: 700; }
-.home-intro-photo { width: 100%; height: 340px; object-fit: cover; border-radius: var(--radius); }
-.home-proof-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; align-items: start; }
-.home-proof-grid > div { min-width: 0; }
-.nav-desktop > .btn { max-width: 210px; white-space: normal; text-align: center; line-height: 1.3; }
-.floating-cta { max-width: calc(100% - 24px); width: max-content; font-size: .95rem; white-space: normal; text-align: center; }
-@media (max-width: 700px) {
-  .home-intro { grid-template-columns: 1fr; gap: 1rem; padding-block: 1rem; }
-  .home-intro-copy p { margin-block: .7rem; }
-  .home-intro h1 { font-size: 2rem; }
-  .home-intro-photo { height: 150px; }
-  .home-proof-grid { grid-template-columns: 1fr; gap: 1rem; }
-  .home-intro .btn, .booking-form .btn { white-space: normal; }
-}
 @media (max-width: 700px) {
   .cta-row { display: flex; flex-wrap: wrap; }
 }
+
+.booking-form .btn { white-space: normal; }

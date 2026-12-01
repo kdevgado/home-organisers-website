@@ -1,5 +1,28 @@
 # HomeOrg review — 1 December 2026
 
+## Current revision after owner feedback
+
+The owner requested the original homepage remain unchanged, including its photo
+slideshow, original headline, welcome section, service list, section order and
+enquiry wording. `src/pages/index.astro` is restored exactly to the version before
+the initial review commit. The shared desktop, mobile menu and floating enquiry
+buttons now read **Contact Us**, and the original homepage floating button is
+restored. Styles introduced for the withdrawn homepage redesign are removed.
+
+The specialised page correction and simpler contact form remain. No deployment
+has been performed. The findings and first-pass validation below describe the
+initial review; homepage redesign changes and screenshots from that pass are
+superseded by this revision. The restored homepage also retains its original
+service-card wording pending the owner's NDIS clarification.
+
+Revision validation: production build passes; Git comparison confirms the homepage
+source matches the pre-review version. Desktop and mobile homepage/slideshow,
+shared button-label and Follow Us checks pass. Responsive checks at 320px, 360px,
+768px and 1024px and no-JavaScript fallbacks pass. Initial button-label assertions
+were corrected to inspect the text of navigation controls hidden at the current
+viewport, then rerun successfully. No production content adjustment was needed
+for those assertions.
+
 Review branch: `improve-homeorg-enquiry-preview`. No deployment or production
 submission is authorised until the owner approves. Existing page URLs, titles,
 descriptions, canonicals, social metadata and original image files are preserved.

@@ -165,21 +165,22 @@ test('internal links, images, sitemap, robots and 404 resolve in the production 
 test('requested homepage content, automatic feeds and Follow Us sign-up remain available', async ({ page }, testInfo) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/');
-  await expect(page.locator('h1')).toHaveText('Home organising & decluttering, at your pace');
+  await expect(page.locator('h1')).toHaveText('Professional organising and decluttering for mental wellness');
   await expect(page.getByRole('button', { name: /slideshow/i })).toHaveCount(0);
+  await expect(page.locator('.carousel .slide')).toHaveCount(6);
+  await expect(page.locator('.hero')).toContainText('Welcome to an organised, calm and transformative lifestyle');
+  await expect(page.locator('.hero-card')).toContainText('More than clean');
+  await expect(page.locator('.nav-desktop a.btn[href="/contact"]')).toHaveText('Contact Us');
+  await expect(page.locator('#mobile-nav a.btn[href="/contact"]')).toHaveText('Contact Us');
+  await expect(page.locator('.floating-cta')).toHaveText('Contact Us');
   await expect(page.getByText('Reclaim space, one step at a time')).toHaveCount(0);
   await expect(page.getByText('From one cupboard to a whole-home reset', { exact: false })).toHaveCount(0);
   await expect(page.locator('iframe[title="HomeOrg Instagram updates"]')).toHaveAttribute('src', /lightwidget/);
   await expect(page.locator('iframe[title="Home Organisers Australia Facebook updates"]')).toHaveAttribute('src', /facebook/);
   await expect(page.locator('details.social-feed')).toHaveCount(0);
-  await expect(page.locator('.home-proof .ba')).toHaveCount(1);
-  await expect(page.locator('.home-proof')).toContainText('Nadine, Shepparton');
-  await expect(page.locator('.carousel .slide')).toHaveCount(0);
-  if (testInfo.project.name === 'mobile') {
-    const primary = page.locator('.home-intro .btn');
-    const bounds = await primary.boundingBox();
-    expect(bounds.y + bounds.height).toBeLessThan(844);
-  }
+  const initialSlide = await page.locator('.carousel .slide.active img').getAttribute('src');
+  await page.waitForTimeout(5200);
+  await expect(page.locator('.carousel .slide.active img')).toHaveAttribute('src', initialSlide);
   if (testInfo.project.name === 'mobile') {
     await page.getByRole('button', { name: 'Open menu' }).click();
     await page.locator('#mobile-nav').getByRole('link', { name: 'Follow Us', exact: true }).click();
@@ -222,7 +223,7 @@ test('tablet layouts and no-JavaScript fallbacks preserve essential content', as
   const fallback = await context.newPage();
   await fallback.goto('http://127.0.0.1:4322/services/space-efficiency');
   for (const panel of await fallback.locator('.tab-panel').all()) await expect(panel).toBeVisible();
-  await expect(fallback.locator('.nav-desktop').getByRole('link', { name: 'Request a free 30-minute phone chat' })).toBeVisible();
+  await expect(fallback.locator('.nav-desktop').getByRole('link', { name: 'Contact Us', exact: true })).toBeVisible();
   expect(await fallback.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)).toBeTruthy();
   await fallback.goto('http://127.0.0.1:4322/contact');
   await expect(fallback.getByRole('button', { name: 'Request a free 30-minute phone chat' })).toBeDisabled();
