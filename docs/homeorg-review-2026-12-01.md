@@ -23,7 +23,9 @@ were corrected to inspect the text of navigation controls hidden at the current
 viewport, then rerun successfully. No production content adjustment was needed
 for those assertions.
 
-Review branch: `improve-homeorg-enquiry-preview`. No deployment or production
+Current working branch: `main`, as requested by the owner. The former
+`improve-homeorg-enquiry-preview` branch is retired; its completed changes are
+preserved on `main`. No deployment or production
 submission is authorised until the owner approves. Existing page URLs, titles,
 descriptions, canonicals, social metadata and original image files are preserved.
 
