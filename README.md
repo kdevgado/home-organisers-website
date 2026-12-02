@@ -47,7 +47,7 @@ variables or commit local environment files.
 | `available-slots` | Optional Google Calendar free/busy; not connected to contact UI | `GOOGLE_SERVICE_ACCOUNT_KEY` (JSON), `GOOGLE_CALENDAR_ID` |
 
 The API accepts JSON with name, email and suburb or address, plus contact and
-service details. The contact page requires name, email, suburb/town and contact
+service details. The contact page requires name, email, address and contact
 method. Phone is required for phone/SMS replies; referral source, enquirer role,
 preferred date and notes are optional. Service buttons include Specialised Needs
 Support. The free 30-minute phone chat is requested first and confirmed later.

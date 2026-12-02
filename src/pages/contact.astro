@@ -10,7 +10,7 @@ import Base from "../layouts/Base.astro";
         Tell us about your space in Shepparton or the Goulburn Valley. We'll contact you to arrange your free 30-minute phone chat. This is a request; your appointment is confirmed later.
       </p>
 
-      <p>Fields marked (required) are needed for first contact. Your suburb is enough; no street address is needed.</p>
+      <p>Fields marked (required) are needed for first contact.</p>
       <form
         id="booking-form"
         class="booking-form"
@@ -35,8 +35,8 @@ import Base from "../layouts/Base.astro";
             <input type="tel" name="phone" autocomplete="tel" maxlength="40" />
           </label>
           <label>
-            Suburb or town (required)
-            <input type="text" name="suburb" autocomplete="address-level2" maxlength="120" required />
+            Address (required)
+            <input type="text" name="address" autocomplete="street-address" maxlength="300" required />
           </label>
         </div>
 

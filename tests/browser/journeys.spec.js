@@ -32,7 +32,7 @@ async function fillContact(page) {
   await page.getByLabel('Name (required)', { exact: true }).fill('Test Visitor');
   await page.getByLabel('Email (required)', { exact: true }).fill('visitor@example.com');
   await page.getByLabel('Phone (required for phone or SMS replies)', { exact: true }).fill('0412345678');
-  await page.getByLabel('Suburb or town (required)', { exact: true }).fill('Shepparton');
+  await page.getByLabel('Address (required)', { exact: true }).fill('12 Example Street, Shepparton');
   await page.getByLabel('Preferred method of contact (required)').selectOption('Phone');
   await page.getByLabel('How did you find us?').selectOption('Website');
   await page.locator('#booking-date').fill(new Date(Date.now() + 86400000).toISOString().slice(0, 10));
@@ -45,6 +45,10 @@ test('general customer moves from service to enquiry with validation, failure an
   await page.getByRole('button', { name: 'Request a free 30-minute phone chat' }).click();
   expect(await page.locator('input[name="name"]').evaluate(input => input.validity.valueMissing)).toBeTruthy();
   await fillContact(page);
+  await page.getByLabel('Address (required)', { exact: true }).fill('');
+  await page.getByRole('button', { name: 'Request a free 30-minute phone chat' }).click();
+  expect(await page.locator('input[name="address"]').evaluate(input => input.validity.valueMissing)).toBeTruthy();
+  await page.getByLabel('Address (required)', { exact: true }).fill('12 Example Street, Shepparton');
   await page.getByLabel('Phone (required for phone or SMS replies)', { exact: true }).fill('');
   await page.getByRole('button', { name: 'Request a free 30-minute phone chat' }).click();
   expect(await page.locator('input[name="phone"]').evaluate(input => input.validity.valueMissing)).toBeTruthy();
@@ -74,8 +78,8 @@ test('specialised enquiry retains service choices and reports a failed acknowled
   await page.route('**/.netlify/functions/send-email', route => {
     const body = route.request().postDataJSON();
     expect(body.services).toBe('Specialised Needs Support');
-    expect(body.suburb).toBe('Shepparton');
-    expect(body.address).toBeUndefined();
+    expect(body.address).toBe('12 Example Street, Shepparton');
+    expect(body.suburb).toBeUndefined();
     expect(body.referral_source).toBe('Website');
     return route.fulfill({ json: { success: true, acknowledgementSent: false } });
   });
@@ -87,7 +91,7 @@ test('email replies need only first-contact details and retain them through rate
   await page.goto('/contact');
   await page.getByLabel('Name (required)', { exact: true }).fill('Coordinator Test');
   await page.getByLabel('Email (required)', { exact: true }).fill('coordinator@example.com');
-  await page.getByLabel('Suburb or town (required)', { exact: true }).fill('Mooroopna');
+  await page.getByLabel('Address (required)', { exact: true }).fill('34 Example Street, Mooroopna');
   await page.getByLabel('Preferred method of contact (required)').selectOption('Email');
   await page.getByLabel('Enquiring as (optional)').selectOption('Support coordinator');
   const submit = page.getByRole('button', { name: 'Request a free 30-minute phone chat' });
@@ -108,7 +112,7 @@ test('email replies need only first-contact details and retain them through rate
   await expect(page.locator('#enquiry-status')).toBeFocused();
   await submit.click();
   await expect(page.locator('#enquiry-status')).toContainText("couldn't confirm");
-  await expect(page.getByLabel('Suburb or town (required)', { exact: true })).toHaveValue('Mooroopna');
+  await expect(page.getByLabel('Address (required)', { exact: true })).toHaveValue('34 Example Street, Mooroopna');
   await submit.click();
   await expect(page.locator('#enquiry-status')).toContainText('confirm a date and time');
   expect(attempts).toBe(3);

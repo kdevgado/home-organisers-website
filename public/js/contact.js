@@ -102,12 +102,12 @@ form?.addEventListener("submit", async (event) => {
   const name = form.elements.name?.value?.trim();
   const email = form.elements.email?.value?.trim();
   const phone = form.elements.phone?.value?.trim();
-  const suburb = form.elements.suburb?.value?.trim();
+  const address = form.elements.address?.value?.trim();
   const contactMethod = form.elements.contact_method?.value;
   const referralSource = form.elements.referral_source?.value;
   const bookingDate = form.elements.booking_date?.value?.trim();
 
-  if (!name || !email || !suburb || !contactMethod) {
+  if (!name || !email || !address || !contactMethod) {
     showToast('Please fill out all required fields.', { error: true });
     return;
   }
@@ -123,7 +123,7 @@ form?.addEventListener("submit", async (event) => {
       name,
       email,
       phone,
-      suburb,
+      address,
       enquiry_role: form.elements.enquiry_role?.value || '',
       contact_method: contactMethod,
       referral_source: referralSource,
