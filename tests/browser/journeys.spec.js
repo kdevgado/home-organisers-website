@@ -81,10 +81,11 @@ test('specialised enquiry retains service choices and reports a failed acknowled
     expect(body.address).toBe('12 Example Street, Shepparton');
     expect(body.suburb).toBeUndefined();
     expect(body.referral_source).toBe('Website');
-    return route.fulfill({ json: { success: true, acknowledgementSent: false } });
+    return route.fulfill({ json: { success: true, notificationSent: false, acknowledgementSent: false } });
   });
   await page.getByRole('button', { name: 'Request a free 30-minute phone chat' }).click();
   await expect(page.locator('#enquiry-status')).toContainText("You don't need to submit it again");
+  await expect(page.locator('#enquiry-status')).toContainText('your request has been saved');
   await expect(page.getByRole('button', { name: 'Not sure yet' })).toHaveAttribute('aria-pressed', 'true');
 });
 test('email replies need only first-contact details and retain them through rate limit and network errors', async ({ page }) => {

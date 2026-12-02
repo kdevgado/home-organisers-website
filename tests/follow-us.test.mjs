@@ -111,7 +111,8 @@ test("consultations accept legacy addresses or suburbs and the expired competiti
   assert.equal((await request({ ...contact, suburb: "Shepparton" })).statusCode, 200);
   assert.match(sent[2].text, /Suburb\/Town: Shepparton/);
   assert.equal((await request({ ...contact, service: "Competition Entry", suburb: "Shepparton" })).statusCode, 410);
-  assert.equal(appends.length, 0);
+  assert.equal(appends.length, 2);
+  assert.ok(appends.every(({ params }) => params.spreadsheetId === 'contact-test-sheet'));
 });
 
 function client(fetch) {

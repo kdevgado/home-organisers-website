@@ -1,4 +1,5 @@
 import { parseEnquiry } from '../lib/enquiry.js';
+import { saveContactEnquiry } from '../lib/contact-enquiries.js';
 import { saveFollowUsSignup, FOLLOW_US_CONSENT, FOLLOW_US_SOURCE } from '../lib/follow-us.js';
 
 export const config = { path: '/.netlify/functions/send-email', rateLimit: { windowLimit: 5, windowSize: 180, aggregateBy: ['ip', 'domain'] } };
@@ -121,12 +122,21 @@ export async function handler(event) {
     return methodNotAllowed();
   }
 
+  let contactSaved = false;
   try {
     const parsed = parseEnquiry(event);
     if (parsed.error) return json(parsed.status, { error: parsed.error });
     if (parsed.spam) return json(200, { success: true });
     const { data } = parsed;
     if (data.form_type === 'follow-us') return await handleFollowUs(data);
+
+    try {
+      await saveContactEnquiry(data);
+      contactSaved = true;
+    } catch {
+      console.error('send-email: contact storage failed');
+      return json(503, { error: 'We could not confirm your request was saved. Please try again.' });
+    }
 
     const envErrors = missingEnv();
     if (envErrors.length) {
@@ -135,7 +145,7 @@ export async function handler(event) {
           ", "
         )}`
       );
-      return json(500, { error: "Email service is not configured" });
+      return json(200, { success: true, notificationSent: false, acknowledgementSent: false });
     }
 
     const {
@@ -327,8 +337,12 @@ export async function handler(event) {
       }
     }
 
-    return json(200, { success: true, acknowledgementSent });
+    return json(200, { success: true, notificationSent: true, acknowledgementSent });
   } catch (err) {
+    if (contactSaved) {
+      console.error('send-email: contact saved; owner notification failed');
+      return json(200, { success: true, notificationSent: false, acknowledgementSent: false });
+    }
     console.error("send-email: delivery failed");
     return json(500, { error: "Failed to send email" });
   }

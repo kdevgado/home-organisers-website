@@ -44,11 +44,16 @@ test('acknowledgement failure does not discard an enquiry already delivered to t
   const { request, sent } = server({ failAcknowledgement: true });
   const response = await request(enquiry);
   assert.equal(response.statusCode, 200);
-  assert.deepEqual(JSON.parse(response.body), { success: true, acknowledgementSent: false });
+  assert.deepEqual(JSON.parse(response.body), { success: true, notificationSent: true, acknowledgementSent: false });
   assert.equal(sent.length, 1);
 });
 
-test('owner delivery failure and unsupported methods are explicit failures', async () => {
-  assert.equal((await server({ failMail: true }).request(enquiry)).statusCode, 500);
+test('owner delivery failure preserves a saved enquiry and unsupported methods are rejected', async () => {
+  const app = server({ failMail: true });
+  const response = await app.request(enquiry);
+  assert.equal(response.statusCode, 200);
+  assert.deepEqual(JSON.parse(response.body), { success: true, notificationSent: false, acknowledgementSent: false });
+  assert.equal(app.saved.length, 1);
+  assert.equal(app.sent.length, 0);
   assert.equal((await server().request(enquiry, 'GET')).statusCode, 405);
 });

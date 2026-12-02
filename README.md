@@ -2,8 +2,8 @@
 
 Static Astro website for HomeOrg, based in Shepparton and serving the Goulburn
 Valley and Northern Victoria. Pages use Astro components, CSS and browser
-JavaScript. Netlify Functions handle enquiries and save Follow Us signups to a
-private Google Sheet.
+JavaScript. Netlify Functions save contact enquiries and Follow Us signups to
+separate private Google Sheets and send email notifications.
 
 ## Development
 
@@ -41,7 +41,7 @@ variables or commit local environment files.
 
 | Function | Purpose | Configuration |
 | --- | --- | --- |
-| `send-email` (enquiries) | Consultation/quote enquiry | `GMAIL_USER`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `GOOGLE_REFRESH_TOKEN` |
+| `send-email` (enquiries) | Save enquiry, then send notification and acknowledgement | `CONTACT_SPREADSHEET_ID`, `CONTACT_GOOGLE_SERVICE_ACCOUNT_KEY`; `GMAIL_USER`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `GOOGLE_REFRESH_TOKEN` for email |
 | `send-email` (`form_type: follow-us`) | Save consented signup, then notify owner | `FOLLOW_US_SPREADSHEET_ID`, `FOLLOW_US_GOOGLE_SERVICE_ACCOUNT_KEY`; Gmail variables above for notification |
 | `book-slot` | Retained legacy SMTP enquiry route; does not reserve a time | `MAIL_FROM`, `MAIL_TO`, `GMAIL_HOST`, `GMAIL_PORT`, `GMAIL_USER`, `GMAIL_PASS`, `GMAIL_SECURE` |
 | `available-slots` | Optional Google Calendar free/busy; not connected to contact UI | `GOOGLE_SERVICE_ACCOUNT_KEY` (JSON), `GOOGLE_CALENDAR_ID` |
@@ -51,12 +51,14 @@ service details. The contact page requires name, email, address and contact
 method. Phone is required for phone/SMS replies; referral source, enquirer role,
 preferred date and notes are optional. Service buttons include Specialised Needs
 Support. The free 30-minute phone chat is requested first and confirmed later.
-For contact enquiries, the owner must receive the message before success is returned. A failed visitor
-acknowledgement returns success with `acknowledgementSent: false` to avoid a
-misleading retry. Emails are transport acceptance, not proof of inbox delivery.
-Contact enquiries have no durable database/queue, and a network timeout after provider acceptance
-can still leave delivery uncertain. The client retains details on unconfirmed
-submissions and offers direct contact details.
+Contact enquiries return success only after Google Sheets confirms a complete
+row. Owner email failure after saving returns success with `notificationSent:
+false`; acknowledgement failure is reported separately with `acknowledgementSent:
+false`. Missing storage configuration or save failure returns 503 before sending
+any email. The client retains unconfirmed submissions and offers direct contact.
+An accepted write with a lost response can still produce duplicate rows on retry;
+this is not an exactly-once queue. See [contact storage setup](docs/contact-enquiries-setup.md)
+for the prepared spreadsheet, service-account sharing and Netlify configuration.
 
 Follow Us returns success only after Google Sheets confirms storage. Owner email
 notification failure then returns `success: true, notificationSent: false`; the

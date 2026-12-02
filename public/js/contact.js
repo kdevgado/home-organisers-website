@@ -149,7 +149,7 @@ form?.addEventListener("submit", async (event) => {
     syncPhoneRequirement();
     chips.forEach((chip) => { chip.classList.remove('is-selected'); chip.setAttribute('aria-pressed', 'false'); });
     ensureDefaultIfEmpty();
-    showToast("Thanks! Your consultation request has been sent. We'll contact you to confirm a date and time." + (result.acknowledgementSent === false ? " We couldn't send an email acknowledgement, but your enquiry reached us. You don't need to submit it again." : ''));
+    showToast("Thanks! Your consultation request has been received. We'll contact you to confirm a date and time." + (result.acknowledgementSent === false ? " We couldn't send an email acknowledgement, but your request has been saved. You don't need to submit it again." : ''));
   } catch (error) {
     showToast(error.message === 'rate-limit'
       ? 'Too many requests. Please wait a few minutes, then try again, or call 0415 640 352.'

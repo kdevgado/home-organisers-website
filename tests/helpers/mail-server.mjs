@@ -1,10 +1,11 @@
 import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
 import { parseEnquiry } from '../../netlify/lib/enquiry.js';
+import { saveContactEnquiry } from '../../netlify/lib/contact-enquiries.js';
 import { saveFollowUsSignup, FOLLOW_US_CONSENT, FOLLOW_US_SOURCE } from '../../netlify/lib/follow-us.js';
 // Exercise the real handler and Sheets adapter with mocked external services.
 export function server({ failMail = false, failAcknowledgement = false, failStorage = false,
-  failOAuth = false, storageUpdates = { updatedRows: 1, updatedCells: 6 }, envOverrides = {} } = {}) {
+  failOAuth = false, storageUpdates, envOverrides = {} } = {}) {
   const sent = [];
   const saved = [];
   const appends = [];
@@ -14,6 +15,8 @@ export function server({ failMail = false, failAcknowledgement = false, failStor
     ...Object.fromEntries(["GMAIL_USER", "GOOGLE_CLIENT_ID", "GOOGLE_CLIENT_SECRET", "GOOGLE_REFRESH_TOKEN"].map(key => [key, 'test'])),
     FOLLOW_US_SPREADSHEET_ID: 'test-sheet',
     FOLLOW_US_GOOGLE_SERVICE_ACCOUNT_KEY: JSON.stringify({ type: 'service_account', client_email: 'test@example.iam.gserviceaccount.com', private_key: 'mock-key' }),
+    CONTACT_SPREADSHEET_ID: 'contact-test-sheet',
+    CONTACT_GOOGLE_SERVICE_ACCOUNT_KEY: JSON.stringify({ type: 'service_account', client_email: 'contact@example.iam.gserviceaccount.com', private_key: 'contact-mock-key' }),
     ...envOverrides,
   };
   const googleApi = {
@@ -33,12 +36,13 @@ export function server({ failMail = false, failAcknowledgement = false, failStor
       appends.push({ params, options, auth: auth.options });
       if (failStorage) throw new Error('private provider error');
       saved.push(params.requestBody.values[0]);
-      return { data: { updates: storageUpdates } };
+      return { data: { updates: storageUpdates || { updatedRows: 1, updatedCells: params.requestBody.values[0].length } } };
     } } } }),
   };
   const context = vm.createContext({
     console: { error(message) { logs.push(message); } },
     parseEnquiry,
+    saveContactEnquiry: data => saveContactEnquiry(data, { env, googleApi }),
     saveFollowUsSignup: data => saveFollowUsSignup(data, { env, googleApi }),
     FOLLOW_US_CONSENT, FOLLOW_US_SOURCE,
     process: { env },
